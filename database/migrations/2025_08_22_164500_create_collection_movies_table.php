@@ -11,8 +11,10 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('movies', function (Blueprint $table) {
-            $table->id();
+        Schema::create('collection_movies', function (Blueprint $table) {
+            $table->uuid('collection_movie_id')->primary();
+            $table->uuid('collection_id'); // Foreign key to collections table
+            $table->uuid('user_movie_id'); // Foreign key to user_movies table
             $table->timestamps();
         });
     }
@@ -22,6 +24,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('movies');
+        Schema::dropIfExists('collection_movies');
     }
 };

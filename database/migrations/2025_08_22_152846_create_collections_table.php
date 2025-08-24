@@ -12,7 +12,10 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('collections', function (Blueprint $table) {
-            $table->id();
+            $table->uuid('collection_id')->primary();
+            $table->uuid('user_id');
+            $table->string('name'); // Name of the collection
+            $table->text('description')->nullable(); // Description of the collection
             $table->timestamps();
         });
     }
