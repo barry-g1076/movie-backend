@@ -9,13 +9,15 @@ use Illuminate\Support\Facades\Validator;
 
 class CollectionController extends Controller
 {
-   /**
+    /**
      * Display a listing of collections.
      */
     public function index(Request $request): JsonResponse
     {
-        $collections = Collection::where('user_id', $request->user()->id)
-            ->with('userMovies')
+        // $collections = Collection::where('user_id', $request->user()->id)
+        //     ->with('userMovies')
+        //     ->get();
+        $collections = Collection::with('userMovies')
             ->get();
 
         return response()->json([
@@ -41,7 +43,7 @@ class CollectionController extends Controller
         }
 
         $collection = Collection::create([
-            'user_id' => $request->user()->id,
+            'user_id' => 'e2e5a7a1-0e6c-4d8f-b9d5-3c1f8b4a12d1', // $request->user()->id,
             ...$validator->validated()
         ]);
 

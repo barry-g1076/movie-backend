@@ -18,7 +18,7 @@ class CollectionMovieController extends Controller
     {
         $validator = Validator::make($request->all(), [
             'collection_id' => 'required|uuid|exists:collections,collection_id',
-            'user_movie_id' => 'required|uuid|exists:user_movies,user_movies_id',
+            'user_movie_id' => 'required|string',
         ]);
 
         if ($validator->fails()) {
@@ -28,15 +28,19 @@ class CollectionMovieController extends Controller
         }
 
         $data = $validator->validated();
-
-        // Verify ownership
-        $collection = Collection::where('collection_id', $data['collection_id'])
-            ->where('user_id', $request->user()->id)
-            ->firstOrFail();
-
+        //check if movie is already saved by user
         $userMovie = UserMovie::where('user_movies_id', $data['user_movie_id'])
-            ->where('user_id', $request->user()->id)
-            ->firstOrFail();
+            ->where('user_id','e2e5a7a1-0e6c-4d8f-b9d5-3c1f8b4a12d1') // $request->user()->id
+            ->first();
+
+        if (!$userMovie) {
+           $userMovie = UserMovie::create([
+                'user_id' => 'e2e5a7a1-0e6c-4d8f-b9d5-3c1f8b4a12d1', // $request->user()->id,
+                'imdb_id' => $data['user_movie_id'],
+                'status' => 'watched'
+            ]);
+            $data['user_movie_id'] = $userMovie->user_movies_id;
+        }
 
         // Check if relationship already exists
         $existing = CollectionMovie::where('collection_id', $data['collection_id'])

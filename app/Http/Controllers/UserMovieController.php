@@ -69,7 +69,7 @@ class UserMovieController extends Controller
         $validator = Validator::make($request->all(), [
             'imdb_id' => 'required|string|max:255',
             'rotten_tomatoes_id' => 'nullable|string|max:255',
-            'status' => 'nullable|string|in:watching,completed,on_hold,dropped,plan_to_watch',
+            'status' => 'nullable|string|in:watched,completed,on_hold,dropped,plan_to_watch',
             'rating' => 'nullable|integer|min:1|max:10',
             'review' => 'nullable|string',
         ]);
@@ -81,7 +81,7 @@ class UserMovieController extends Controller
         }
 
         $userMovie = UserMovie::create([
-            'user_id' => $request->user()->id,
+            'user_id' => 'e2e5a7a1-0e6c-4d8f-b9d5-3c1f8b4a12d1', // $request->user()->id,
             ...$validator->validated()
         ]);
 
@@ -119,7 +119,7 @@ class UserMovieController extends Controller
         $validator = Validator::make($request->all(), [
             'imdb_id' => 'sometimes|required|string|max:255',
             'rotten_tomatoes_id' => 'nullable|string|max:255',
-            'status' => 'sometimes|string|in:watching,completed,on_hold,dropped,plan_to_watch',
+            'status' => 'sometimes|string|in:watched,completed,on_hold,dropped,plan_to_watch',
             'rating' => 'nullable|integer|min:1|max:10',
             'review' => 'nullable|string',
         ]);

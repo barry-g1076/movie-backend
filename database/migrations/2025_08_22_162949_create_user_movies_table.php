@@ -15,8 +15,8 @@ return new class extends Migration
             $table->uuid('user_movies_id')->primary();
             $table->uuid('user_id');
             $table->string('imdb_id');
-            $table->string('rotten_tomatoes_id');
-            $table->string('status')->default('watching'); // watching, completed, on_hold, dropped, plan_to_watch
+            $table->string('rotten_tomatoes_id')->nullable();
+            $table->string('status')->default('watched'); // watching, completed, on_hold, dropped, plan_to_watch
             $table->integer('rating')->nullable(); // 1-10 rating
             $table->text('review')->nullable(); // User's review
             $table->timestamps();
