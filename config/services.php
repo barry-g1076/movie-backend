@@ -34,5 +34,8 @@ return [
             'channel' => env('SLACK_BOT_USER_DEFAULT_CHANNEL'),
         ],
     ],
+    'imdb' => [
+        'base_url' => env('IMDB_BASE_URL', 'https://api.imdbapi.dev'),
+    ],
 
 ];

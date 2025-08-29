@@ -4,12 +4,15 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\UserMovieController;
 use App\Http\Controllers\CollectionController;
+use App\Http\Controllers\SuggestionController;
 use App\Http\Controllers\CollectionMovieController;
 
 Route::get('/user', function (Request $request) {
     return $request->user();
 })->middleware('auth:sanctum');
 
+//search suggestions
+Route::get('/search/suggestions', [SuggestionController::class, 'index']);
 
 // User Movies Routes
 Route::apiResource('user-movies', UserMovieController::class);

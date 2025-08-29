@@ -4,26 +4,62 @@ namespace App\Http\Controllers;
 
 use App\Models\UserMovie;
 use Illuminate\Http\Request;
+use App\Services\IMDBService;
+use App\Services\FilterService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\ValidationException;
 
 
 class UserMovieController extends Controller
 {
+    protected FilterService $filterService;
+
+    public function __construct(FilterService $filterService)
+    {
+        $this->filterService = $filterService;
+    }
     /**
      * Display a listing of user movies.
      */
-    public function index(Request $request): JsonResponse
+    public function index(Request $request, IMDBService $imdbservice): JsonResponse
     {
-        $userMovies = UserMovie::where('user_id', $request->user()->id)
-            ->with('collections')
-            ->get();
+        try {
+            // Validate the request
+            $this->filterService->validateRequest($request);
 
-        return response()->json([
-            'data' => $userMovies,
-            'message' => 'User movies retrieved successfully'
-        ]);
+            // Check if only title filter is present
+            if ($this->filterService->hasOnlyTitleFilter($request)) {
+                $title = $request->query('title');
+                $searchResults = $imdbservice->searchMovies($title);
+            } 
+            // Check if multiple filters are present
+            elseif ($this->filterService->hasMultipleFilters($request)) {
+                $queryString = $this->filterService->buildQueryString($request);
+                $searchResults = $imdbservice->searchWithFilters($queryString);
+            }
+            // No valid filters provided
+            else {
+                  $searchResults = $imdbservice->searchWithFilters("");
+                // return response()->json([
+                //     'error' => 'No valid search parameters provided',
+                //     'message' => 'Please provide at least one search filter (title, year, genre, etc.)'
+                // ], 400);
+            }
+
+            return response()->json([
+                'data' => $searchResults,
+                'message' => 'Search results retrieved successfully'
+            ]);
+
+        } catch (ValidationException $e) {
+            return response()->json([
+                'error' => 'Invalid parameters',
+                'details' => $e->errors()
+            ], 422);
+        }
     }
+    
 
     /**
      * Store a newly created user movie.
